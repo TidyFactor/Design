@@ -124,6 +124,10 @@ function build() {
   // Cross-agent synchronization
   const targets = [LOCAL_AGENT_SKILL, GLOBAL_CONFIG_SKILL];
   for (const target of targets) {
+    if (fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink()) {
+      log(`skipping active NTFS Junction -> SSOT: ${target}`);
+      continue;
+    }
     log(`synchronizing to target location: ${target}`);
     if (fs.existsSync(target)) {
       fs.rmSync(target, { recursive: true, force: true });
